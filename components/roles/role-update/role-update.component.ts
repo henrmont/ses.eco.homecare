@@ -23,7 +23,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 
 // Core & Models
-import { MessageService } from '../../../../core/services/message-service';
+import { MessageService } from '../../../../core/services/message.service';
 import { CustomValidators } from '../../../../core/validators/custom.validator';
 import { Role } from '../../../../core/models/role.model';
 import { Permission } from '../../../../core/models/permission.model';

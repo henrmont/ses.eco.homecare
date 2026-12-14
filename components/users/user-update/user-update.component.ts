@@ -16,7 +16,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 // Core & Models (Padrão alias "as User")
 import { ApiResponse } from '../../../../core/models/api-response.model';
-import { MessageService } from '../../../../core/services/message-service';
+import { MessageService } from '../../../../core/services/message.service';
 import { ProfessionalType } from '../../../models/professional-type.model';
 import { HomecareUser as User } from '../../../models/user.model';
 
