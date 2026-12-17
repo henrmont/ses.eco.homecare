@@ -3,14 +3,12 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { HomecareUser as User } from '../models/user.model';
-import { AuthService as CoreAuthService } from '../../core/services/auth.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
   private readonly http = inject(HttpClient);
-  private readonly coreAuthService = inject(CoreAuthService);
   private readonly apiUrl = `${environment.apiHomecareUrl}/users/me`;
 
   // 🔒 Estado reativo do HomecareUser
@@ -34,14 +32,30 @@ export class AuthService {
       .map((type) => type.trim());
   });
 
+  /**
+   * Atualiza SOMENTE o usuário do HOMECARE.
+   *
+   * Antes também sobrescrevia o usuário do core (coreAuthService.setCurrentUser).
+   * Como o usuário da API do Homecare não tem os mesmos dados do core (valid_modules,
+   * module_id, module...), o CoreLayout e o diálogo "Selecionar módulo" ficavam
+   * sem esses dados — principalmente no dashboard, onde o homecareGuard e o
+   * checkAccess rodam em paralelo e a resposta do Homecare podia chegar por último.
+   * O usuário do core é responsabilidade exclusiva do AuthService do core.
+   */
   setCurrentUser(user: User | null): void {
     this._currentUser.set(user);
-    // Atualiza o core AuthService para manter sincronizado com o sistema
-    this.coreAuthService.setCurrentUser(user);
   }
 
+  /**
+   * Retorna APENAS o usuário do HOMECARE (vindo de /users/me da API do Homecare).
+   *
+   * Antes havia um fallback para o usuário do core. Isso fazia o homecareGuard
+   * aceitar o usuário do core (ou de outro módulo, ex.: TFD) como se fosse o do
+   * Homecare, sem chamar getMe(). Resultado: o signal _currentUser ficava null
+   * e o HomecareLayout não encontrava tipos nem permissões.
+   */
   getCurrentUser(): User | null {
-    return this._currentUser() || this.coreAuthService.getCurrentUser<User>();
+    return this._currentUser();
   }
 
   getMe(): Observable<User> {
@@ -50,6 +64,7 @@ export class AuthService {
     );
   }
 
+  /** Limpa o usuário do Homecare (usar no logout e na troca de módulo). */
   clearTfdSession(): void {
     this._currentUser.set(null);
   }

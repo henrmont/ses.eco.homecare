@@ -14,9 +14,12 @@ const guardRoute = (
   data: { permission, types },
 });
 
+// A rota '' (/principal/homecare) não fica aqui: ela é tratada no app.routes.ts
+// e abre o dashboard do HOMECARE fora do HomecareLayout.
 export const homecareRoutes: Routes = [
+  // Página inicial do módulo, DENTRO do HomecareLayout: /principal/homecare/inicio
   {
-    path: '',
+    path: 'inicio',
     loadComponent: () => import('../pages/index-page/index.page').then((m) => m.IndexPage),
   },
   guardRoute(
@@ -46,5 +49,7 @@ export const homecareRoutes: Routes = [
     'paciente listar',
     [Professionals.CADASTRO]
   ),
-  { path: '**', redirectTo: '', pathMatch: 'full' },
+
+  // URL desconhecida dentro do HOMECARE volta para a página inicial do módulo
+  { path: '**', redirectTo: 'inicio' },
 ];

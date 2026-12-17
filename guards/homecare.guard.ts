@@ -25,14 +25,16 @@ export const homecareGuard: CanActivateFn = (
   const messageService = inject(MessageService);
   const authService = inject(AuthService);
 
-  const currentUser = authService.getCurrentUser();
+  // Lê SOMENTE o usuário do Homecare (signal do AuthService do módulo).
+  // Não usar fallback para o usuário do core: ele não tem as regras do Homecare.
+  const currentUser = authService.currentUser();
 
-  // 1. Se já está na memória com o perfil profissional carregado, valida direto
+  // 1. Se o usuário do Homecare já está na memória com o perfil profissional, valida direto
   if (currentUser?.professional) {
     return of(validateUser(currentUser, route, state, router, messageService));
   }
 
-  // 2. Senão, busca no backend via AuthService
+  // 2. Senão, busca no backend do Homecare (getMe também preenche o signal usado pelo layout)
   return authService.getMe().pipe(
     map((user: User) => validateUser(user, route, state, router, messageService)),
     catchError((error) => {
